@@ -142,11 +142,11 @@ class BookingConflictTest extends TestCase
             ->all());
     }
 
-    public function test_booking_source_rejects_rooms_that_are_not_superior_doubles(): void
+    public function test_booking_source_accepts_any_room_category(): void
     {
         $user = User::create([
-            'name' => 'Reception Booking Restriction',
-            'email' => 'reception-booking-restriction@example.com',
+            'name' => 'Reception Booking Unrestricted',
+            'email' => 'reception-booking-unrestricted@example.com',
             'password' => 'password',
             'role' => 'receptionist',
             'is_blacklisted' => false,
@@ -154,16 +154,16 @@ class BookingConflictTest extends TestCase
 
         $room = Room::create([
             'room_number' => '601',
-            'type' => 'Chambre Twin',
-            'model' => 'Supérieure',
-            'base_price_ariary' => 125000,
+            'type' => 'Chambre Familiale',
+            'model' => 'Rez-de-chaussée',
+            'base_price_ariary' => 165000,
             'is_fixed_price' => false,
         ]);
 
         $response = $this->postJson('/api/bookings', [
-            'client_name' => 'Booking Invalid Client',
+            'client_name' => 'Booking Familiale Client',
             'customer_phone' => '0340000022',
-            'customer_email' => 'booking-invalid@example.com',
+            'customer_email' => 'booking-familiale@example.com',
             'check_in' => '2026-06-24',
             'check_out' => '2026-06-25',
             'room_ids' => [$room->id],
@@ -171,8 +171,7 @@ class BookingConflictTest extends TestCase
             'receptionist_name' => $user->name,
         ]);
 
-        $response->assertStatus(422);
-        $response->assertJsonValidationErrors('room_ids');
+        $response->assertCreated();
     }
 
     public function test_only_admins_can_create_bookings_in_the_past(): void
